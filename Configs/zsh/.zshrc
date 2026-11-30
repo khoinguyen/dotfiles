@@ -1,5 +1,5 @@
 bindkey -v
-eval "$(/opt/homebrew/bin/brew shellenv)"
+[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
 # unsetopt correctall
 
 # --- BEGIN antidote
@@ -8,7 +8,11 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 zsh_plugins=${ZDOTDIR:-$HOME}/.zsh_plugins
 if [[ ! ${zsh_plugins}.zsh -nt ${zsh_plugins}.txt ]]; then
   (
-    source /opt/homebrew/opt/antidote/share/antidote/antidote.zsh
+    # macOS (Homebrew) or Arch (zsh-antidote package)
+    for _antidote in /opt/homebrew/opt/antidote/share/antidote/antidote.zsh /usr/share/zsh-antidote/antidote.zsh; do
+      [[ -r $_antidote ]] && break
+    done
+    source $_antidote
     antidote bundle <${zsh_plugins}.txt >${zsh_plugins}.zsh
   )
 fi
@@ -44,5 +48,5 @@ for file in ${ZDOTDIR:-$HOME}/.zshrc.d/*.sh(N); do
     source "$file"
 done
 
-source <(kubectl completion zsh)
-eval "$(mise activate zsh)"
+(( $+commands[kubectl] )) && source <(kubectl completion zsh)
+(( $+commands[mise] )) && eval "$(mise activate zsh)"

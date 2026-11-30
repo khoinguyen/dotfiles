@@ -1,3 +1,4 @@
+[[ $OSTYPE == darwin* ]] || return  # macOS only
 export AWS_PROFILE=ampup-sso
 
 export TOOLS_PATH="$HOME/Workspace/tools"

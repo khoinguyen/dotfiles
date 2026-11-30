@@ -1,3 +1,4 @@
+[[ $OSTYPE == darwin* ]] || return  # macOS only
 
 # >>> conda initialize >>>
 # !! Contents within this block are managed by 'conda init' !!

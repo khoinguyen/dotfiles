@@ -1,3 +1,4 @@
+(( $+commands[fzf] )) || return
 eval "$(fzf --zsh)"
 fg="#CBE0F0"
 bg="#011628"

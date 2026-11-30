@@ -1,3 +1,4 @@
+[[ $OSTYPE == darwin* ]] || return  # macOS only
 
 export PATH=${TOOLS_PATH}/flutter/bin:$PATH
 
