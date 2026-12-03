@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-macOS dotfiles managed with **tuckr** for symlinking and **Homebrew** for packages. No build step. No tests.
+Shared dotfiles for macOS (work) and CachyOS/Hyprland (personal), managed with **tuckr** for symlinking. macOS packages use **Homebrew**; Linux packages use pacman. No build step. No tests.
 
 ## Bootstrap a new machine
 
@@ -12,7 +12,7 @@ macOS dotfiles managed with **tuckr** for symlinking and **Homebrew** for packag
 ./setup.sh
 ```
 
-Does in order: installs Homebrew → runs `brew bundle --file=Brewfile` → applies macOS defaults → enables Touch ID for sudo → fetches SSH public keys from `sshid.io/khoinguyen` into `~/.ssh/authorized_keys` → enables Remote Login (sshd) → runs `tuckr add \* --force` to symlink all configs. The script is idempotent — safe to re-run.
+`setup.sh` detects the OS. On macOS it installs Homebrew → runs `brew bundle --file=Brewfile` → applies macOS defaults → enables Touch ID for sudo → fetches SSH public keys from `sshid.io/khoinguyen` into `~/.ssh/authorized_keys` → enables Remote Login (sshd) → runs `tuckr add` for all groups except the Linux-only `hypr` group. On Linux it execs `setup-linux.sh`, which links `hypr` + `yazi` and installs `/etc/pam.d/hyprlock`. The script is idempotent — safe to re-run.
 
 **Remote access**: Mac and phone share a Tailscale network; SSH in with `ssh khoinguyen@khoi-mbp` (MagicDNS hostname). App Store apps are managed declaratively via `mas` entries in the Brewfile.
 
@@ -28,7 +28,13 @@ Note: this tuckr does **not** strip a `dot-` prefix — name files exactly as th
 
 To re-link after changes:
 ```bash
-tuckr add \* --force
+# Linux — include Hyprland
+tuckr add hypr yazi --force
+
+# macOS — every group except the Linux-only hypr group
+./setup.sh
+# or:
+tuckr add $(ls -1 Configs | grep -v '^hypr$') --force
 ```
 
 ## Key config locations
@@ -42,6 +48,8 @@ tuckr add \* --force
 | neovim | `Configs/nvim/.config/nvim/` (LazyVim) |
 | tmux | `Configs/tmux/.config/tmux/tmux.conf` |
 | tmux sessions | `Configs/tmux/.config/tmux-layouts/*.session.sh` |
+| Hyprland (Linux only) | `Configs/hypr/.config/hypr/` + `Configs/hypr/.local/bin/` |
+| yazi | `Configs/yazi/.config/yazi/` |
 | starship | `Configs/starship/.config/starship.toml` |
 | mise | `Configs/mise/.config/mise/config.toml` |
 | herdr-app | `Configs/herdr-app/.config/herdr-app/` (`settings.json`, `themes/gruvbox-*.json` only; the app rewrites its other files on start). Where to customise: `docs/herdr.md` |
@@ -58,6 +66,8 @@ tuckr add \* --force
 
 **Runtime versions**: mise manages `gh` and `node` globally (`Configs/mise/.config/mise/config.toml`).
 
+**Hyprland (Linux only)**: Lua config in `Configs/hypr/.config/hypr/`, lock/idle scripts in `Configs/hypr/.local/bin/`, and a faillock-free PAM stack in `system/pam/hyprlock`. The `hypr` tuckr group is deliberately excluded on macOS; `setup-linux.sh` links it. yazi is cross-platform and uses the `smart-enter` plugin.
+
 **`scripts/`**: Standalone Python project (uv-managed, requires Python ≥ 3.11) for macOS Photos utilities. Has its own `.venv` and `pyproject.toml`. Run with `uv run` inside the `scripts/` directory.
 
 **`run.sh`**: Legacy stow-based script — superseded by `tuckr` in `setup.sh`. Do not use.
@@ -65,6 +75,6 @@ tuckr add \* --force
 ## Adding new tool configs
 
 1. Create `Configs/<ToolName>/` mirroring the home directory layout.
-2. Run `tuckr add \* --force` to symlink.
+2. Run `tuckr add <ToolName> --force` to symlink (use `hypr yazi` on Linux; macOS setup excludes `hypr`).
 3. For shell environment setup, add a file to `Configs/zsh/.zshrc.d/<tool>.sh` — it will be sourced automatically.
 4. Add any new packages to `Brewfile`.

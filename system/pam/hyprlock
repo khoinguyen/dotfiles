@@ -1,0 +1,14 @@
+#%PAM-1.0
+# Dedicated PAM stack for hyprlock.
+#
+# Deliberately does NOT include login/system-auth, because that pulls in
+# pam_faillock (deny=3, unlock_time=600). With the default Arch setup, three
+# typos on the lock screen lock the whole account for 10 minutes, so the
+# user also cannot log in on a TTY or use sudo. The locker only needs to
+# verify the password, not update the account lockout counters.
+
+auth       required   pam_env.so
+auth       required   pam_unix.so try_first_pass nullok
+account    required   pam_unix.so
+session    required   pam_limits.so
+session    required   pam_unix.so

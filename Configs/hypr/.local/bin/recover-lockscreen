@@ -1,0 +1,45 @@
+#!/bin/sh
+# Recover from a crashed/dead Hyprland lock screen.
+# Run from a TTY (Ctrl+Alt+F3), logged in as khoinguyen.
+set -u
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/1000}"
+
+if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+    SIG=$(basename "$(ls -td /run/user/1000/hypr/*/ 2>/dev/null | head -1)")
+    [ -n "$SIG" ] && export HYPRLAND_INSTANCE_SIGNATURE="$SIG"
+fi
+
+echo "Stopping lock wrapper and locker..."
+pkill -9 -x lock-screen 2>/dev/null || true
+pkill -9 -x hyprlock 2>/dev/null || true
+pkill -9 -x swaylock 2>/dev/null || true
+sleep 1
+
+echo "Clearing Hyprland crashed-lockscreen state..."
+OUT=$(hyprctl --instance 0 eval 'hl.clear_crashed_lockscreen()' 2>&1)
+rc=$?
+echo "$OUT"
+
+if [ "$rc" -ne 0 ]; then
+    case "$OUT" in
+        *"session is not locked"*)
+            echo "Session is already unlocked."
+            ;;
+        *"refusing to unlock"*)
+            echo "A locker is still alive. Check: pgrep -af 'hyprlock|swaylock'"
+            exit 1
+            ;;
+        *)
+            echo "hyprctl failed. Is Hyprland still running?"
+            echo "Try: systemctl restart sddm"
+            echo "Or reboot: systemctl reboot"
+            exit 1
+            ;;
+    esac
+else
+    echo "Crashed lock cleared."
+fi
+
+echo
+echo "If that succeeded, switch back with Ctrl+Alt+F1."

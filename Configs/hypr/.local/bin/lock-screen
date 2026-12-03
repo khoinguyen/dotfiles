@@ -1,0 +1,32 @@
+#!/bin/sh
+# Lock the Hyprland session with hyprlock.
+#
+# On each lock, pick a random image from LOCKSCREEN_WALLPAPERS and point the
+# stable symlink used by hyprlock.conf at it. Then run hyprlock with retries.
+set -u
+
+HYPRLOCK=${HYPRLOCK:-/usr/bin/hyprlock}
+CONFIG=${HYPRLOCK_CONFIG:-/home/khoinguyen/.config/hypr/hyprlock.conf}
+WALLPAPERS=${LOCKSCREEN_WALLPAPERS:-/home/khoinguyen/Pictures/wallpapers/lockscreen}
+CURRENT=${LOCKSCREEN_CURRENT:-/home/khoinguyen/.local/state/hypr/lockscreen-current.jpg}
+tries=0
+
+if [ -d "$WALLPAPERS" ]; then
+    img=$(find "$WALLPAPERS" -maxdepth 1 -type f \
+        \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+        -print | shuf -n 1)
+    mkdir -p "$(dirname "$CURRENT")"
+    [ -n "$img" ] && ln -sfn "$img" "$CURRENT"
+fi
+
+while :; do
+    "$HYPRLOCK" --config "$CONFIG"
+    rc=$?
+
+    # 0 means hyprlock locked, authenticated and unlocked normally.
+    [ "$rc" -eq 0 ] && exit 0
+
+    tries=$((tries + 1))
+    [ "$tries" -ge 5 ] && exit "$rc"
+    sleep 1
+done

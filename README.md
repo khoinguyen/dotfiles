@@ -1,7 +1,8 @@
 # dotfiles
 
-macOS dotfiles managed with [tuckr](https://github.com/RaphGL/Tuckr) for
-symlinking and [Homebrew](https://brew.sh) for packages.
+Shared dotfiles for macOS (work) and CachyOS/Hyprland (personal), managed with
+[tuckr](https://github.com/RaphGL/Tuckr) for symlinking. macOS packages use
+[Homebrew](https://brew.sh); Linux packages are managed with pacman.
 
 ## Bootstrap a new machine
 
@@ -11,7 +12,14 @@ cd ~/.dotfiles
 ./setup.sh
 ```
 
-`setup.sh` is idempotent — safe to re-run any time. It does, in order:
+`setup.sh` is idempotent and detects the OS:
+
+- **macOS:** runs the steps below.
+- **Linux:** execs `setup-linux.sh`, which links the Linux-only `hypr` group
+  and the cross-platform `yazi` group, then installs the faillock-free
+  `/etc/pam.d/hyprlock` (sudo).
+
+On macOS it does, in order:
 
 1. **Homebrew** — installs it if missing, then `brew bundle` from the `Brewfile`
 2. **macOS defaults** — key repeat, scrollbar paging
@@ -19,7 +27,7 @@ cd ~/.dotfiles
 4. **SSH authorized_keys** — pulls public keys from `https://sshid.io/khoinguyen`
    (dedupes; skips with a warning if offline)
 5. **Remote Login (sshd)** — enables it via `systemsetup -setremotelogin on`
-6. **Dotfiles** — `tuckr add \* --force` to symlink everything
+6. **Dotfiles** — `tuckr add` for every group except the Linux-only `hypr` group
 7. **LaunchAgents** — bootstraps user agents (e.g. `com.khoi.gemini-allow`)
 
 ## Dotfile management (tuckr)
@@ -31,18 +39,28 @@ Tuckr maps `Configs/<Name>/` → `~/`. Each subtree mirrors the home directory:
 | `Configs/zsh/.zshrc` | `~/.zshrc` |
 | `Configs/nvim/.config/nvim/` | `~/.config/nvim/` |
 | `Configs/tmux/.config/tmux/tmux.conf` | `~/.config/tmux/tmux.conf` |
+| `Configs/hypr/.config/hypr/` | `~/.config/hypr/` (Linux only) |
+| `Configs/hypr/.local/bin/` | `~/.local/bin/` (Linux only) |
+| `Configs/yazi/.config/yazi/` | `~/.config/yazi/` |
 
 Re-link after changes:
 
 ```bash
-tuckr add \* --force
+# Linux — include Hyprland
+tuckr add hypr yazi --force
+
+# macOS — every group except the Linux-only hypr group
+./setup.sh
+# or:
+tuckr add $(ls -1 Configs | grep -v '^hypr$') --force
 ```
 
 ## Packages
 
-All packages live in the [`Brewfile`](Brewfile), grouped into sections
+All macOS packages live in the [`Brewfile`](Brewfile), grouped into sections
 (Taps, Shell & Terminal, Editors, CLI Utilities, Kubernetes & Cloud, Fonts,
-Apps, Mac App Store). App Store apps are managed via `mas`.
+Apps, Mac App Store). App Store apps are managed via `mas`. Linux packages are
+managed with pacman and are not tracked here.
 
 Sync packages (install missing, remove anything not in the Brewfile):
 

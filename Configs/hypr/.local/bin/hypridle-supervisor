@@ -1,0 +1,11 @@
+#!/bin/sh
+# Keep hypridle running. hypridle can exit on a compositor hiccup; without it
+# the session never auto-locks.
+set -u
+
+HYPRIDLE_CONFIG=${HYPRIDLE_CONFIG:-/home/khoinguyen/.config/hypr/hypridle.conf}
+
+while :; do
+    hypridle --config "$HYPRIDLE_CONFIG"
+    sleep 2
+done

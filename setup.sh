@@ -8,6 +8,10 @@ set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  exec "$DOTFILES_DIR/setup-linux.sh" "$@"
+fi
+
 log() { echo "  ▸ $*"; }
 success() { echo "  ✔ $*"; }
 warn() { echo "  $(tput setaf 1)✖ $*$(tput sgr0)"; }
@@ -156,8 +160,9 @@ if command -v tuckr &>/dev/null; then
     ln -s "$DOTFILES_DIR" "$HOME/.dotfiles"
     log "Linked ~/.dotfiles -> $DOTFILES_DIR"
   fi
-  log "Symlinking dotfiles with tuckr..."
-  tuckr add \* --force --assume-yes --only-files
+  log "Symlinking dotfiles with tuckr (Linux-only hypr group excluded)..."
+  TUCKR_GROUPS=($(ls -1 "$DOTFILES_DIR/Configs" | grep -v '^hypr$'))
+  tuckr add "${TUCKR_GROUPS[@]}" --force --assume-yes --only-files
   success "Dotfiles linked"
 else
   log "tuckr not found — install it first or add to Brewfile"
