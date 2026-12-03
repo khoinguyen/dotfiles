@@ -1,0 +1,45 @@
+# CachyOS/Arch packages for the Hyprland desktop.
+# Installed by setup-linux.sh via paru/yay (repo + AUR) or pacman.
+# tuckr is installed separately via cargo.
+
+hyprland
+hyprland-guiutils
+hyprlock
+hypridle
+hyprsunset
+xdg-desktop-portal-hyprland
+polkit-kde-agent
+network-manager-applet
+
+swaybg
+waybar
+mako
+wofi
+wob
+
+fcitx5
+fcitx5-gtk
+fcitx5-qt
+
+udiskie
+yazi
+ghostty
+
+wl-clipboard
+wl-clip-persist
+brightnessctl
+pamixer
+
+grim
+slurp
+grimblast-git
+jq
+playerctl
+
+ttf-fira-sans
+otf-font-awesome
+noto-fonts
+noto-fonts-emoji
+
+# tuckr is built with cargo
+rust

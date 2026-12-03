@@ -15,9 +15,10 @@ cd ~/.dotfiles
 `setup.sh` is idempotent and detects the OS:
 
 - **macOS:** runs the steps below.
-- **Linux:** execs `setup-linux.sh`, which links the Linux-only `hypr` group
-  and the cross-platform `yazi` group, then installs the faillock-free
-  `/etc/pam.d/hyprlock` (sudo).
+- **Linux:** execs `setup-linux.sh`, which installs the packages in
+  [`packages-linux.txt`](packages-linux.txt), installs `tuckr` via cargo, links
+  the Linux-only `hypr` group and the cross-platform `yazi` group, then
+  installs the faillock-free `/etc/pam.d/hyprlock` (sudo).
 
 On macOS it does, in order:
 
@@ -59,8 +60,11 @@ tuckr add $(ls -1 Configs | grep -v '^hypr$') --force
 
 All macOS packages live in the [`Brewfile`](Brewfile), grouped into sections
 (Taps, Shell & Terminal, Editors, CLI Utilities, Kubernetes & Cloud, Fonts,
-Apps, Mac App Store). App Store apps are managed via `mas`. Linux packages are
-managed with pacman and are not tracked here.
+Apps, Mac App Store). App Store apps are managed via `mas`.
+
+Linux/CachyOS packages are tracked in
+[`packages-linux.txt`](packages-linux.txt) and installed by `setup-linux.sh`
+via `paru`/`yay` (repo + AUR) or `pacman`.
 
 Sync packages (install missing, remove anything not in the Brewfile):
 

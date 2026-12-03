@@ -12,7 +12,7 @@ Shared dotfiles for macOS (work) and CachyOS/Hyprland (personal), managed with *
 ./setup.sh
 ```
 
-`setup.sh` detects the OS. On macOS it installs Homebrew → runs `brew bundle --file=Brewfile` → applies macOS defaults → enables Touch ID for sudo → fetches SSH public keys from `sshid.io/khoinguyen` into `~/.ssh/authorized_keys` → enables Remote Login (sshd) → runs `tuckr add` for all groups except the Linux-only `hypr` group. On Linux it execs `setup-linux.sh`, which links `hypr` + `yazi` and installs `/etc/pam.d/hyprlock`. The script is idempotent — safe to re-run.
+`setup.sh` detects the OS. On macOS it installs Homebrew → runs `brew bundle --file=Brewfile` → applies macOS defaults → enables Touch ID for sudo → fetches SSH public keys from `sshid.io/khoinguyen` into `~/.ssh/authorized_keys` → enables Remote Login (sshd) → runs `tuckr add` for all groups except the Linux-only `hypr` group. On Linux it execs `setup-linux.sh`, which installs `packages-linux.txt` via paru/yay/pacman, installs `tuckr` via cargo, links `hypr` + `yazi`, and installs `/etc/pam.d/hyprlock`. The script is idempotent — safe to re-run.
 
 **Remote access**: Mac and phone share a Tailscale network; SSH in with `ssh khoinguyen@khoi-mbp` (MagicDNS hostname). App Store apps are managed declaratively via `mas` entries in the Brewfile.
 
@@ -53,7 +53,8 @@ tuckr add $(ls -1 Configs | grep -v '^hypr$') --force
 | starship | `Configs/starship/.config/starship.toml` |
 | mise | `Configs/mise/.config/mise/config.toml` |
 | herdr-app | `Configs/herdr-app/.config/herdr-app/` (`settings.json`, `themes/gruvbox-*.json` only; the app rewrites its other files on start). Where to customise: `docs/herdr.md` |
-| packages | `Brewfile` |
+| packages (macOS) | `Brewfile` |
+| packages (Linux) | `packages-linux.txt` |
 | non-brew fonts | `fonts.txt` |
 
 ## Architecture notes
@@ -66,7 +67,7 @@ tuckr add $(ls -1 Configs | grep -v '^hypr$') --force
 
 **Runtime versions**: mise manages `gh` and `node` globally (`Configs/mise/.config/mise/config.toml`).
 
-**Hyprland (Linux only)**: Lua config in `Configs/hypr/.config/hypr/`, lock/idle scripts in `Configs/hypr/.local/bin/`, and a faillock-free PAM stack in `system/pam/hyprlock`. The `hypr` tuckr group is deliberately excluded on macOS; `setup-linux.sh` links it. yazi is cross-platform and uses the `smart-enter` plugin.
+**Hyprland (Linux only)**: Lua config in `Configs/hypr/.config/hypr/`, lock/idle scripts in `Configs/hypr/.local/bin/`, and a faillock-free PAM stack in `system/pam/hyprlock`. The `hypr` tuckr group is deliberately excluded on macOS; `setup-linux.sh` installs `packages-linux.txt` (paru/yay/pacman), installs `tuckr` via cargo, and links `hypr` + `yazi`. yazi is cross-platform and uses the `smart-enter` plugin.
 
 **`scripts/`**: Standalone Python project (uv-managed, requires Python ≥ 3.11) for macOS Photos utilities. Has its own `.venv` and `pyproject.toml`. Run with `uv run` inside the `scripts/` directory.
 
