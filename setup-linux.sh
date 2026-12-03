@@ -71,5 +71,14 @@ else
   warn "system/pam/hyprlock missing; PAM not installed"
 fi
 
+section "Android SDK"
+if [[ "${SKIP_ANDROID:-0}" == "1" ]]; then
+  log "Skipping Android SDK (SKIP_ANDROID=1)"
+elif [[ -x "$DOTFILES_DIR/setup-android.sh" ]]; then
+  "$DOTFILES_DIR/setup-android.sh"
+else
+  warn "setup-android.sh missing; Android SDK not installed"
+fi
+
 echo
 success "Linux setup complete"

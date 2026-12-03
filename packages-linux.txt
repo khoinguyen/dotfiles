@@ -1,7 +1,8 @@
-# CachyOS/Arch packages for the Hyprland desktop.
+# CachyOS/Arch packages for the shared dotfiles / Hyprland desktop.
 # Installed by setup-linux.sh via paru/yay (repo + AUR) or pacman.
-# tuckr is installed separately via cargo.
+# Android SDK components are installed separately by setup-android.sh.
 
+# ── Hyprland desktop ──────────────────────────────────────────────────────────
 hyprland
 hyprland-guiutils
 hyprlock
@@ -36,10 +37,97 @@ grimblast-git
 jq
 playerctl
 
-ttf-fira-sans
-otf-font-awesome
-noto-fonts
-noto-fonts-emoji
+# ── Shell & terminal (Brewfile) ───────────────────────────────────────────────
+zsh-antidote
+atuin
+starship
+zoxide
+mise
+neovim
+tree-sitter
 
-# tuckr is built with cargo
-rust
+# ── CLI utilities (Brewfile) ──────────────────────────────────────────────────
+ast-grep
+bat
+direnv
+eza
+fd
+ffmpeg
+fzf
+git-delta
+jq
+just
+navi
+openssl
+pandoc-cli
+pet
+ripgrep
+tealdeer
+tree
+go-yq
+zstd
+btop
+postgresql-libs
+github-cli
+shellcheck
+cloudflared
+opencode-bin
+
+# ── Fonts (Brewfile + fonts.txt) ──────────────────────────────────────────────
+ttf-firacode-nerd
+ttf-hack-nerd
+ttf-meslo-nerd
+ttf-carlito
+inter-font
+ttf-lato
+ttf-libertinus-git
+
+# ── Android SDK / mobile security ─────────────────────────────────────────────
+android-tools
+jdk17-openjdk
+unzip
+android-apktool
+jadx
+mitmproxy
+burpsuite
+frida
+frida-tools
+objection
+frida-server-android-bin
+
+# ── Optional GUI apps (Brewfile equivalents; uncomment when needed) ───────────
+# firefox
+# brave-bin
+# google-chrome
+# vivaldi
+# discord
+# slack-desktop
+# telegram-desktop
+# zalo
+# zoom
+# 1password
+# 1password-cli
+# obsidian
+# zotero
+# wpsoffice
+# sioyek
+# texlive-basic
+# python-weasyprint
+# android-file-transfer
+# postman
+# rpi-imager
+# tailscale
+# wireshark-qt
+# audacity
+# handbrake
+# godot
+# steam
+# visual-studio-code-bin
+# cursor-bin
+# datagrip
+
+# Intentionally omitted:
+# - macOS-only: mas, Raycast, Karabiner, Hammerspoon, OrbStack, Touch ID, etc.
+# - work-only: SentinelOne, Rippling
+# - Kubernetes/cloud: AWS/GCP/kubectl/helm/k9s/Jira/Snowflake/Grafana/Confluent
+#   — add later when needed.

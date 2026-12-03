@@ -17,8 +17,9 @@ cd ~/.dotfiles
 - **macOS:** runs the steps below.
 - **Linux:** execs `setup-linux.sh`, which installs the packages in
   [`packages-linux.txt`](packages-linux.txt), installs `tuckr` via cargo, links
-  the Linux-only `hypr` group and the cross-platform `yazi` group, then
-  installs the faillock-free `/etc/pam.d/hyprlock` (sudo).
+  the Linux-only `hypr` group and the cross-platform `yazi` group, installs
+  the faillock-free `/etc/pam.d/hyprlock` (sudo), and runs
+  `setup-android.sh` unless `SKIP_ANDROID=1` is set.
 
 On macOS it does, in order:
 
@@ -55,6 +56,24 @@ tuckr add hypr yazi --force
 # or:
 tuckr add $(ls -1 Configs | grep -v '^hypr$') --force
 ```
+
+## Android SDK
+
+`setup-linux.sh` runs `setup-android.sh` unless `SKIP_ANDROID=1` is set. It
+installs the command-line tools, API 35 platform/build tools, x86_64 google_apis
+images for API 35/33, and creates two AVDs:
+
+- `pixel6_api35` — normal build/testing
+- `pixel6_api33_mitm` — rootable API 33 image for proxy interception and CA
+  injection
+
+`Configs/zsh/.zshrc.d/android.sh` exports `ANDROID_HOME`, `ANDROID_SDK_ROOT`,
+`ANDROID_AVD_HOME` and adds `platform-tools`/`cmdline-tools`/`emulator` to
+`PATH`.
+
+Mobile-security packages are installed from `packages-linux.txt`: `apktool`,
+`jadx`, `mitmproxy`, `burpsuite`, `frida`, `frida-tools`, `objection`, and
+`frida-server-android-bin`.
 
 ## Packages
 
