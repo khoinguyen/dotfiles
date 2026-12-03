@@ -1,5 +1,9 @@
 (( $+commands[fzf] )) || return
-eval "$(fzf --zsh)"
+# fzf's ZLE integration errors in interactive shells without a TTY
+# (e.g. `zsh -ic` from tools); keybindings are useless there anyway.
+if [[ -t 0 ]]; then
+  eval "$(fzf --zsh)"
+fi
 fg="#CBE0F0"
 bg="#011628"
 bg_highlight="#143652"
@@ -50,7 +54,12 @@ _fzf_comprun() {
 
 alias ls="eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions"
 
-# ---- Zoxide (better cd) ----
-eval "$(zoxide init zsh)"
+# fzf --zsh binds Ctrl-R after atuin, silently replacing atuin's global
+# history search. Restore atuin; Ctrl-T and Alt-C remain fzf.
+if (( $+widgets[atuin-search] )); then
+  bindkey -M emacs '^R' atuin-search
+  bindkey -M viins '^R' atuin-search-viins
+  bindkey -M vicmd '/' atuin-search
+fi
 
 

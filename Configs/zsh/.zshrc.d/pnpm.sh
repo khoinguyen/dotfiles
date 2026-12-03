@@ -1,2 +1,2 @@
-export PNPM_HOME=$HOME/.pmpm
-export PATH="$PATH:$PNPM_HOME"
+export PNPM_HOME="$HOME/.pnpm"
+[[ -d "$PNPM_HOME" ]] && export PATH="$PNPM_HOME:$PATH"

@@ -1,4 +1,6 @@
 bindkey -v
+# Keep PATH free of duplicates when nested shells re-add entries.
+typeset -U PATH
 [[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
 # unsetopt correctall
 
@@ -35,6 +37,7 @@ type starship_zle-keymap-select >/dev/null || \
 alias vim=nvim
 alias v=vim
 export EDITOR=nvim
+export VISUAL=nvim
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
 
@@ -50,3 +53,5 @@ done
 
 (( $+commands[kubectl] )) && source <(kubectl completion zsh)
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
+# mise restores the parent PATH; drop a stale path left by older sessions.
+path=(${path:#$HOME/.pmpm})
