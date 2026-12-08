@@ -36,7 +36,7 @@ brew "openssl@3"
 brew "pandoc"              # document converter
 brew "pet"                 # snippet manager
 brew "ripgrep"             # grep replacement
-brew "tldr"                # simplified man pages
+brew "tlrc"                # simplified man pages
 brew "tree"
 brew "watch"
 brew "yazi"                # terminal file manager
@@ -167,3 +167,4 @@ brew "btop"
 brew "libpq"
 
 cask "herdr-app"
+cask "r-app"
