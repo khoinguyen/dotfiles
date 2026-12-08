@@ -133,26 +133,26 @@ function git_approve_pr() {
   local -a repo_flag
   [[ -n "$repo" ]] && repo_flag=(-R "$repo")
 
-  # Approve as me (keyring token, ignoring any GH_TOKEN a claude session set).
-  # GitHub won't let me approve a PR I opened, so those fall back to ampup-bot.
+  # Approve as me: my own gh login, ignoring the ampup-bot identity a claude session sets
+  # (GH_CONFIG_DIR since 2026-12-02; GH_TOKEN before). GitHub won't let me approve a PR I opened,
+  # so those fall back to ampup-bot (its gh login in ~/.config/gh-ampup-bot, token in the keychain).
   local me author
-  me=$(env -u GH_TOKEN -u GITHUB_TOKEN gh api user -q .login)
-  author=$(env -u GH_TOKEN -u GITHUB_TOKEN gh pr view "${repo_flag[@]}" ${num:+"$num"} --json author -q .author.login) || {
+  me=$(env -u GH_TOKEN -u GITHUB_TOKEN -u GH_CONFIG_DIR gh api user -q .login)
+  author=$(env -u GH_TOKEN -u GITHUB_TOKEN -u GH_CONFIG_DIR gh pr view "${repo_flag[@]}" ${num:+"$num"} --json author -q .author.login) || {
     echo "git_approve_pr: cannot find PR ($label)" >&2
     return 1
   }
   local -a review_env review_body
   if [[ "$author" == "$me" ]]; then
-    local bot_token
-    bot_token=$(op read --account ampup.1password.com 'op://Employee/gh_claude_pat/token') || {
-      echo "git_approve_pr: cannot read ampup-bot token from 1Password" >&2
+    if ! env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$HOME/.config/gh-ampup-bot" gh auth status --hostname github.com >/dev/null 2>&1; then
+      echo "git_approve_pr: ampup-bot gh login missing in ~/.config/gh-ampup-bot" >&2
       return 1
-    }
-    review_env=(GH_TOKEN="$bot_token")
+    fi
+    review_env=(-u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$HOME/.config/gh-ampup-bot")
     review_body=(--body "#self-approved")
     label="$label, as ampup-bot"
   else
-    review_env=(-u GH_TOKEN -u GITHUB_TOKEN)
+    review_env=(-u GH_TOKEN -u GITHUB_TOKEN -u GH_CONFIG_DIR)
     label="$label, as $me"
   fi
 

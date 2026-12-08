@@ -1,14 +1,23 @@
 #!/bin/bash
 # SessionStart hook (startup, resume, clear, compact): Claude sessions in the
-# AmpUp workspace push and open PRs as ampup-bot, so I can approve them with
-# my own account (git_approve_pr). Commits stay authored by me.
+# AmpUp workspace open PRs, comment and merge as ampup-bot, so I can approve them
+# with my own account (git_approve_pr). Commits are authored and pushed by me.
 #
 # Runs on every session start, so sessions brought back by a cmux restore get
-# the same credentials as ones I launched by hand.
+# the same setup as ones I launched by hand.
 #
-# - GH_TOKEN: gh and its git credential helper act as ampup-bot.
-# - insteadOf: AmpUpTech SSH remotes go over HTTPS, so pushes use that
-#   credential helper instead of my SSH key.
+# - GH_CONFIG_DIR: gh acts as ampup-bot. The token lives in the macOS keychain,
+#   logged in once with:
+#     env -u GH_TOKEN GH_CONFIG_DIR=$HOME/.config/gh-ampup-bot gh auth login --with-token
+#   Since 2026-12-02 no token is exported: whatever this hook writes to
+#   CLAUDE_ENV_FILE is prepended to every Bash command line, where process
+#   listings can read it (that is how GH_TOKEN leaked).
+# - Git keeps acting as me: pushes go over ssh:// with my key, and the HTTPS
+#   credential helper is `env -u GH_TOKEN -u GH_CONFIG_DIR gh auth git-credential`
+#   (my own gh login). `gh auth setup-git` rewrites that helper; re-add the env -u.
+# - insteadOf: AmpUpTech scp-form remotes (git@github.com:) go over HTTPS. Pushes
+#   use the explicit ssh://git@github.com/AmpUpTech/<repo>.git form, which this
+#   rewrite does not touch.
 
 [ -n "$CLAUDE_ENV_FILE" ] || exit 0
 
@@ -18,15 +27,15 @@ case "$cwd/" in
   *) exit 0 ;;
 esac
 
-# Token lives only in 1Password; reading it asks for Touch ID.
-token=$(op read --account ampup.1password.com 'op://Employee/gh_claude_pat/token' 2>/dev/null)
-if [ -z "$token" ]; then
-  echo '{"systemMessage":"claude-ampup-bot-env: could not read ampup-bot token from 1Password; git/gh will act as your account"}'
+bot_dir="$HOME/.config/gh-ampup-bot"
+if ! env -u GH_TOKEN GH_CONFIG_DIR="$bot_dir" gh auth status --hostname github.com >/dev/null 2>&1; then
+  echo '{"systemMessage":"claude-ampup-bot-env: ampup-bot gh login missing in ~/.config/gh-ampup-bot; gh will act as your account"}'
   exit 0
 fi
 
 {
-  printf 'export GH_TOKEN=%q\n' "$token"
+  printf 'export GH_CONFIG_DIR=%q\n' "$bot_dir"
+  echo "unset GH_TOKEN"
   echo "export GIT_CONFIG_COUNT=1"
   echo "export GIT_CONFIG_KEY_0='url.https://github.com/AmpUpTech/.insteadOf'"
   echo "export GIT_CONFIG_VALUE_0='git@github.com:AmpUpTech/'"
