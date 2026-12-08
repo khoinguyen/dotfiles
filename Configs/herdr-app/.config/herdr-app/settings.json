@@ -9,5 +9,6 @@
     "light": "gruvbox-light",
     "dark": "gruvbox-dark"
   },
-  "font": "Hack Nerd Font"
+  "font": "Hack Nerd Font",
+  "telemetry": false
 }
