@@ -101,68 +101,6 @@ function gpm() {
   gh pr create --fill
   gh pr merge
 }
-function git_approve_pr() {
-  local arg="$1"
-  local repo="" num="" label=""
-  if [[ -z "$arg" ]]; then
-    label="current branch"
-  elif [[ "$arg" == http*://* ]]; then
-    num="$arg"
-    label="$arg"
-  elif [[ "$arg" == */*#* ]]; then
-    repo="${arg%%#*}"
-    num="${arg##*#}"
-    label="#$num on $repo"
-  elif [[ "$arg" == *#* ]]; then
-    local short_repo="${arg%%#*}"
-    num="${arg##*#}"
-    # Current repo's owner if it has <short_repo> (e.g. run from ~/dotfiles, owner khoinguyen has no
-    # devops), else $GIT_APPROVE_PR_ORG, defaulting to AmpUpTech.
-    local org
-    org=$(gh repo view --json owner -q .owner.login 2>/dev/null)
-    if [[ -z "$org" ]] || ! gh repo view "$org/$short_repo" --json name >/dev/null 2>&1; then
-      org="${GIT_APPROVE_PR_ORG:-AmpUpTech}"
-    fi
-    repo="$org/$short_repo"
-    label="#$num on $repo"
-  else
-    num="$arg"
-    label="#$num"
-  fi
-
-  local -a repo_flag
-  [[ -n "$repo" ]] && repo_flag=(-R "$repo")
-
-  # Approve as me: my own gh login, ignoring the ampup-bot identity a claude session sets
-  # (GH_CONFIG_DIR since 2026-12-02; GH_TOKEN before). GitHub won't let me approve a PR I opened,
-  # so those fall back to ampup-bot (its gh login in ~/.config/gh-ampup-bot, token in the keychain).
-  local me author
-  me=$(env -u GH_TOKEN -u GITHUB_TOKEN -u GH_CONFIG_DIR gh api user -q .login)
-  author=$(env -u GH_TOKEN -u GITHUB_TOKEN -u GH_CONFIG_DIR gh pr view "${repo_flag[@]}" ${num:+"$num"} --json author -q .author.login) || {
-    echo "git_approve_pr: cannot find PR ($label)" >&2
-    return 1
-  }
-  local -a review_env review_body
-  if [[ "$author" == "$me" ]]; then
-    if ! env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$HOME/.config/gh-ampup-bot" gh auth status --hostname github.com >/dev/null 2>&1; then
-      echo "git_approve_pr: ampup-bot gh login missing in ~/.config/gh-ampup-bot" >&2
-      return 1
-    fi
-    review_env=(-u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$HOME/.config/gh-ampup-bot")
-    review_body=(--body "#self-approved")
-    label="$label, as ampup-bot"
-  else
-    review_env=(-u GH_TOKEN -u GITHUB_TOKEN -u GH_CONFIG_DIR)
-    label="$label, as $me"
-  fi
-
-  if env "${review_env[@]}" gh pr review "${repo_flag[@]}" ${num:+"$num"} --approve "${review_body[@]}"; then
-    echo "git_approve_pr: approved PR ($label)"
-  else
-    echo "git_approve_pr: failed to approve PR ($label)" >&2
-    return 1
-  fi
-}
 function gpma() {
   gpm
   git_approve_pr
@@ -180,10 +118,6 @@ function aws_login() {
 }
 function ecr_login() {
 	aws ecr get-login-password --region us-west-2 | docker login --username AWS --password-stdin 889722817590.dkr.ecr.us-west-2.amazonaws.com
-}
-function release_tag() {
-  git tag -a $1 -m "chore: release $1"
-  git push --tags
 }
 function nosleep() {
   sudo pmset -a disablesleep 1
