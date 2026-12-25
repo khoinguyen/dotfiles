@@ -14,7 +14,6 @@ brew "zoxide"              # smart cd
 # ── Editors & IDEs ─────────────────────────────────────────────────────────────
 brew "neovim"
 brew "tree-sitter"
-cask "cursor"
 cask "datagrip"
 cask "visual-studio-code"
 
@@ -107,7 +106,6 @@ cask "proton-mail"
 cask "protonvpn"
 
 # ── AI ─────────────────────────────────────────────────────────────────────────
-cask "chatgpt"
 cask "claude"
 cask "claude-code"
 
@@ -116,7 +114,6 @@ cask "obsidian"
 cask "raycast"
 cask "tana"
 cask "zotero"
-cask "wpsoffice"
 
 # ── Utilities ──────────────────────────────────────────────────────────────────
 cask "android-file-transfer"
