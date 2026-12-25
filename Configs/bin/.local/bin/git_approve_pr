@@ -35,29 +35,21 @@ function git_approve_pr() {
   [[ -n "$repo" ]] && repo_flag=(-R "$repo")
 
   # Approve as me: my own gh login, ignoring the ampup-bot identity a claude session sets
-  # (GH_CONFIG_DIR since 2026-12-02; GH_TOKEN before). GitHub won't let me approve a PR I opened,
-  # so those fall back to ampup-bot (its gh login in ~/.config/gh-ampup-bot, token in the keychain).
+  # (GH_CONFIG_DIR since 2026-12-02; GH_TOKEN before). GitHub won't let me approve a PR I opened, and
+  # the bot must not approve for me, so those are refused.
   local me author
   me=$(env -u GH_TOKEN -u GITHUB_TOKEN -u GH_CONFIG_DIR gh api user -q .login)
   author=$(env -u GH_TOKEN -u GITHUB_TOKEN -u GH_CONFIG_DIR gh pr view "${repo_flag[@]}" ${num:+"$num"} --json author -q .author.login) || {
     echo "git_approve_pr: cannot find PR ($label)" >&2
     return 1
   }
-  local -a review_env review_body
   if [[ "$author" == "$me" ]]; then
-    if ! env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$HOME/.config/gh-ampup-bot" gh auth status --hostname github.com >/dev/null 2>&1; then
-      echo "git_approve_pr: ampup-bot gh login missing in ~/.config/gh-ampup-bot" >&2
-      return 1
-    fi
-    review_env=(-u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$HOME/.config/gh-ampup-bot")
-    review_body=(--body "#self-approved")
-    label="$label, as ampup-bot"
-  else
-    review_env=(-u GH_TOKEN -u GITHUB_TOKEN -u GH_CONFIG_DIR)
-    label="$label, as $me"
+    echo "git_approve_pr: you opened this PR, so someone else must approve it ($label)" >&2
+    return 1
   fi
+  label="$label, as $me"
 
-  if env "${review_env[@]}" gh pr review "${repo_flag[@]}" ${num:+"$num"} --approve "${review_body[@]}"; then
+  if env -u GH_TOKEN -u GITHUB_TOKEN -u GH_CONFIG_DIR gh pr review "${repo_flag[@]}" ${num:+"$num"} --approve; then
     echo "git_approve_pr: approved PR ($label)"
   else
     echo "git_approve_pr: failed to approve PR ($label)" >&2
